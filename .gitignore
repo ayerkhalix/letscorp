@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+playwright-report/
+test-results/
+.impeccable/
+.vercel/
+/verification/
+/PRODUCT.md
+/REFERENCE_ANALYSIS.md

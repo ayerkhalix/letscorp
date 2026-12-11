@@ -59,6 +59,7 @@ export function IntroMotion({ children }: { children: ReactNode }) {
     return () => {
       media.removeEventListener('change', configure);
       stop?.();
+      root.removeAttribute('data-scroll-motion');
       root.removeAttribute('data-intro-navigation');
       root.style.removeProperty('--navigation-in');
     };

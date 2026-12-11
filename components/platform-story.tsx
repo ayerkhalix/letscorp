@@ -125,7 +125,16 @@ export function PlatformStory({ cards }: { cards: PlatformCard[] }) {
     const handleHash = () => {
       const hash = window.location.hash;
       const destination = targets.get(hash);
-      if (destination === undefined || mode === 'stacked') return;
+      if (mode === 'stacked') return;
+      if (destination === undefined) {
+        if (configured) return;
+        const anchor = document.getElementById(hash.slice(1));
+        // The initial story layout can move anchors below it.
+        if (anchor && sequence.compareDocumentPosition(anchor) === Node.DOCUMENT_POSITION_FOLLOWING) {
+          scheduledRoute = requestAnimationFrame(() => anchor.scrollIntoView({ block: 'start', behavior: 'instant' }));
+        }
+        return;
+      }
       cancelAnimationFrame(scheduledRoute);
       scheduledRoute = requestAnimationFrame(() => {
         measure();

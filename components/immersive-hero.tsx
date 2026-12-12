@@ -13,7 +13,7 @@ export function ImmersiveHero() {
             <p className="hero-position"><span />The Membership Club for Local Commerce</p>
             <p className="hero-summary">One membership. Eight connected platforms.<br className="hero-desktop-break" /> A stronger community of businesses and people.</p>
             <div className="hero-actions">
-              <Action href="#opportunity">{membershipLinks.joinLabel}</Action>
+              <Action href="#opportunity" native>{membershipLinks.joinLabel}</Action>
               <Action href="#ecosystem" style="text" down>Explore the Ecosystem</Action>
             </div>
           </div>

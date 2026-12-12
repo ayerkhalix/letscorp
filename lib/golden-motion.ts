@@ -1,18 +1,12 @@
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { goldenBeats, goldenChapters, goldenObjects, goldenPreviewEvent, membershipDetailsLinks, type GoldenBeat } from './golden-journey';
-import { createGoldenParticles, goldenCanvasSize } from './golden-particles';
-import { refreshSequences } from './pinned-scroll';
+import { goldenBeats, goldenObjects, type GoldenScene } from './golden-journey';
+import { createGoldenParticles } from './golden-particles';
 import { clampProgress } from './sequence-timing';
 
-type GoldenScene = { chapter: number; beat: number; orbit: number };
+type SceneBeat = GoldenScene['beat'];
 
-// Each pose follows the last movement in its scene and precedes the next entrance.
-const settledFrames: Record<GoldenBeat, number> = {
-  gateway: .8,
-  assembly: 1.98,
+const settledFrames: Record<SceneBeat, number> = {
   monument: 2.96,
-  activation: 3.94,
   orbit: 4.98,
   business: 5.97,
   convergence: 6.99,
@@ -20,35 +14,7 @@ const settledFrames: Record<GoldenBeat, number> = {
   finale: 9,
 };
 
-const headingEntrances: Record<string, gsap.TweenVars> = {
-  arrival: { y: 24, opacity: .66 },
-  benefits: { clipPath: 'inset(0% 34% 0% 0%)', x: -12, opacity: .68 },
-  orbit: { x: -12, opacity: .7 },
-  business: { y: 36, scale: .93, rotationX: 12, opacity: .62 },
-  opportunity: { x: 18, rotation: 1, opacity: .64 },
-  paths: { y: 20, scale: .96, opacity: .68 },
-  finale: { scale: .9, opacity: .66 },
-};
-
-function makeHeadingEntrances(root: HTMLElement) {
-  return [...root.querySelectorAll<HTMLElement>('[data-golden-reveal]')].map((heading) => ({
-    heading,
-    tween: gsap.fromTo(heading, headingEntrances[heading.dataset.goldenReveal!], {
-      x: 0, y: 0, scale: 1, rotation: 0, rotationX: 0, opacity: 1, clipPath: 'inset(-12% -2% -18% -2%)',
-      duration: .52, paused: true, immediateRender: false, ease: 'power2.out', clearProps: 'transform,opacity,clipPath',
-    }),
-    top: 0,
-    entered: false,
-  }));
-}
-
-function layoutTop(element: HTMLElement) {
-  let top = 0;
-  for (let box: HTMLElement | null = element; box; box = box.offsetParent as HTMLElement | null) top += box.offsetTop;
-  return top;
-}
-
-function makeTimeline(root: HTMLElement, stage: HTMLElement) {
+function makeTimeline(stage: HTMLElement) {
   const find = (selector: string) => stage.querySelector<HTMLElement>(selector)!;
   const all = (selector: string) => [...stage.querySelectorAll<HTMLElement>(selector)];
   const card = find('.golden-card');
@@ -58,7 +24,6 @@ function makeTimeline(root: HTMLElement, stage: HTMLElement) {
   const numeral = find('.golden-numeral');
   const burst = find('.golden-beam');
   const fragments = all('.golden-assembly-pieces i');
-  const price = root.querySelector('.membership-price');
   const town = find('.golden-town');
   const phone = find('.golden-phone');
   const objects = all('.golden-object');
@@ -94,7 +59,6 @@ function makeTimeline(root: HTMLElement, stage: HTMLElement) {
     }, 'monument')
     .fromTo(burst, { x: -342, rotation: -22, opacity: 0 }, { x: 18, opacity: .9, duration: .26, immediateRender: false }, 2.13)
     .to(burst, { x: 306, opacity: 0, duration: .35 }, 2.39)
-    .fromTo(price, { '--golden-price-trace': '0%' }, { '--golden-price-trace': '100%', duration: .47, ease: swing, immediateRender: false }, 2.31)
     .to(camera, { scale: .94, duration: .9, ease: swing }, 'monument')
     .fromTo(orbitRings, { scale: .55, rotationZ: -37, opacity: 0 }, { scale: .97, rotationZ: -10, opacity: .65, duration: .65, immediateRender: false }, 2.08);
 
@@ -151,192 +115,58 @@ function makeTimeline(root: HTMLElement, stage: HTMLElement) {
   return track;
 }
 
-export function startGoldenMotion(root: HTMLElement, stage: HTMLElement, notify: (scene: GoldenScene) => void) {
-  gsap.registerPlugin(ScrollTrigger);
-  const scene = stage.querySelector<HTMLElement>('.golden-scene')!;
-  const world = stage.querySelector<HTMLElement>('.golden-world')!;
-  const cues = [...root.querySelectorAll<HTMLElement>('[data-golden-cue]')];
-  const progressRail = root.querySelector<HTMLElement>('.golden-progress')!;
-  const lastBeat = goldenBeats.length - 1;
-  const compact = matchMedia('(max-width: 760px)');
+export function createGoldenMotion(stage: HTMLElement) {
   const particles = createGoldenParticles(stage.querySelector<HTMLElement>('.golden-particle-host')!);
-  const hash = window.location.hash;
-  const anchor = document.getElementById(hash.slice(1));
-  const alignAnchor = anchor && (root.contains(anchor) || membershipDetailsLinks.some(({ id }) => id === anchor.id))
-    && Math.abs(anchor.getBoundingClientRect().top - parseFloat(getComputedStyle(anchor).scrollMarginTop)) < innerHeight * .15;
-  root.dataset.goldenMotion = 'live';
-
   let timeline!: gsap.core.Timeline;
-  let headings!: ReturnType<typeof makeHeadingEntrances>;
-  const context = gsap.context(() => {
-    timeline = makeTimeline(root, stage);
-    headings = makeHeadingEntrances(root);
-  }, root);
-  let stops: number[] = [];
-  let readingLine = 0;
-  let shown = false;
-  let beat = -1;
-  let orbit = -1;
-  let transition: gsap.core.Tween | undefined;
-  let preview: { beat: number; scrollBeat: number; scroll: number } | undefined;
-  let resizeFrame = 0;
-  let routeFrame = 0;
-  let pulseFrame = 0;
+  const context = gsap.context(() => { timeline = makeTimeline(stage); }, stage);
+  let frame = 0;
+  stage.dataset.goldenReady = '';
 
-  function measure() {
-    const header = parseFloat(getComputedStyle(stage).top);
-    const top = header + progressRail.offsetHeight;
-    readingLine = top + (innerHeight - top) * .39;
-    const positions = cues.map(layoutTop);
-    stops = positions.map((position, index) => {
-      if (index < 2) return position - top - 42;
-      if (index === 2) return position - (top + 42 + readingLine) / 2;
-      if (goldenBeats[index] === 'orbit' || goldenBeats[index] === 'paths') {
-        const intro = cues[index - 1];
-        const introAnchor = positions[index - 1] - parseFloat(getComputedStyle(intro).scrollMarginTop);
-        return Math.max(position - innerHeight * .62, introAnchor + 24);
-      }
-      return position - readingLine;
-    });
-    stops[0] -= compact.matches ? 90 : 200;
-    for (let index = 1; index < stops.length; index++) {
-      stops[index] = Math.max(stops[index - 1] + 60, stops[index]);
-    }
-    stops.push(Math.max(stops[lastBeat] + 160, layoutTop(root) + root.offsetHeight - header));
-    headings.forEach((entry) => {
-      entry.top = layoutTop(entry.heading);
-    });
+  function paint(time: number) {
+    timeline.time(time, true);
+    particles?.draw(time);
   }
 
-  function readingBeat(scroll: number) {
-    let current = 0;
-    while (current < lastBeat && scroll >= stops[current + 1]) current++;
-    return current;
-  }
+  function show(beat: SceneBeat, { animate = false, arrival = false }: { animate?: boolean; arrival?: boolean } = {}) {
+    cancelAnimationFrame(frame);
+    const target = settledFrames[beat];
+    const current = timeline.time();
+    const { top, bottom } = stage.getBoundingClientRect();
 
-  function paint() {
-    if (shown && !pulseFrame) particles?.draw(timeline.time());
-  }
-
-  function moveTo(current: number) {
-    const frame = settledFrames[goldenBeats[current]];
-    transition?.kill();
-    if (beat === -1 || !shown) {
-      timeline.time(frame, true);
-      paint();
+    if (!animate || Math.abs(target - current) < .001 || bottom <= 0 || top >= innerHeight) {
+      paint(target);
+      delete stage.dataset.goldenTransition;
       return;
     }
-    if (Math.abs(beat - current) > 1) timeline.time(current, true);
-    transition = timeline.tweenTo(frame, { duration: .64, ease: 'none', onUpdate: paint });
-  }
 
-  function render(scroll: number) {
-    const scrollBeat = readingBeat(scroll);
-    // Keep a preview chosen by the visitor in view until they leave the reading position.
-    if (preview && (preview.scrollBeat !== scrollBeat || Math.abs(preview.scroll - scroll) > innerHeight * .2)) preview = undefined;
-    const current = preview?.beat ?? scrollBeat;
-    const local = clampProgress((scroll - stops[scrollBeat]) / (stops[scrollBeat + 1] - stops[scrollBeat]));
-    if (current !== beat) moveTo(current);
+    const start = arrival ? 0 : Math.abs(target - current) > 2.7 ? goldenBeats.indexOf(beat) : current;
+    const duration = arrival ? 1370 : 690;
+    const enteredAt = performance.now();
+    stage.dataset.goldenTransition = '';
+    paint(start);
 
-    headings.forEach((entry) => {
-      if (!entry.entered && entry.top < scroll + innerHeight * .9) {
-        entry.entered = true;
-        if (beat === -1 || entry.top <= scroll + readingLine) entry.tween.progress(1, true).pause();
-        else entry.tween.play(0);
-      } else if (entry.entered && entry.top > scroll + innerHeight) {
-        entry.entered = false;
-        entry.tween.pause(0, true);
-      }
-    });
-    root.style.setProperty('--journey-progress', `${(scrollBeat + local) / goldenBeats.length * 100}%`);
-
-    const featured = goldenBeats[current] === 'orbit' && !preview && local > .25
-      ? Math.min(goldenObjects.length - 1, Math.floor((local - .25) / .15))
-      : -1;
-    if (current !== beat || featured !== orbit) {
-      beat = current;
-      orbit = featured;
-      root.dataset.goldenBeat = goldenBeats[current];
-      const chapter = goldenChapters.findLastIndex(({ firstBeat }) => firstBeat <= current);
-      notify({ chapter, beat, orbit });
+    function step(now: number) {
+      const progress = clampProgress((now - enteredAt) / duration);
+      paint(start + (target - start) * progress);
+      if (progress < 1) frame = requestAnimationFrame(step);
+      else delete stage.dataset.goldenTransition;
     }
+
+    frame = requestAnimationFrame(step);
   }
 
-  const visibility = new IntersectionObserver(([entry]) => {
-    shown = entry.isIntersecting;
-    paint();
-  });
-  visibility.observe(scene);
-
-  function resize() {
-    const scale = Math.max(.15, Math.min(scene.clientWidth / goldenCanvasSize.width, scene.clientHeight / goldenCanvasSize.height));
-    world.style.setProperty('--golden-scale', scale.toFixed(4));
-    particles?.resize(scale, compact.matches || scale < .64);
-    measure();
-    render(window.scrollY);
-    paint();
-  }
-
-  resize();
-  const trigger = ScrollTrigger.create({
-    trigger: root,
-    start: () => stops[0],
-    end: () => stops[lastBeat + 1],
-    onUpdate: () => render(window.scrollY),
-    onRefreshInit: measure,
-    onRefresh: () => render(window.scrollY),
-  });
-  const observer = new ResizeObserver(() => {
-    cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => {
-      resize();
-      refreshSequences();
-    });
-  });
-  observer.observe(scene);
-  observer.observe(root);
-
-  if (alignAnchor) {
-    routeFrame = requestAnimationFrame(() => {
-      if (window.location.hash === hash) anchor.scrollIntoView({ block: 'start', behavior: 'instant' });
-      render(window.scrollY);
-    });
-  }
-
-  function previewCue(event: Event) {
-    const requested = (event as CustomEvent<GoldenBeat | undefined>).detail;
-    if (requested) {
-      const scroll = window.scrollY;
-      const requestedBeat = goldenBeats.indexOf(requested);
-      const scrollBeat = readingBeat(scroll);
-      preview = requestedBeat === scrollBeat ? undefined : { beat: requestedBeat, scrollBeat, scroll };
-      render(scroll);
-    }
-    if (!particles || !shown) return;
-    cancelAnimationFrame(pulseFrame);
-    const start = performance.now();
-    function animate(now: number) {
-      const progress = clampProgress((now - start) / 660);
-      if (shown) particles?.draw(timeline.time(), progress);
-      pulseFrame = shown && progress < 1 ? requestAnimationFrame(animate) : 0;
-    }
-    pulseFrame = requestAnimationFrame(animate);
-  }
-  stage.addEventListener(goldenPreviewEvent, previewCue);
-
-  return () => {
-    cancelAnimationFrame(resizeFrame);
-    cancelAnimationFrame(routeFrame);
-    cancelAnimationFrame(pulseFrame);
-    visibility.disconnect();
-    observer.disconnect();
-    trigger.kill();
-    transition?.kill();
-    context.revert();
-    particles?.destroy();
-    stage.removeEventListener(goldenPreviewEvent, previewCue);
-    root.style.removeProperty('--journey-progress');
-    root.removeAttribute('data-golden-beat');
-    root.dataset.goldenMotion = 'static';
+  return {
+    show,
+    resize(scale: number) {
+      particles?.resize(scale, stage.clientWidth < 760 || scale < .64);
+      particles?.draw(timeline.time());
+    },
+    destroy() {
+      cancelAnimationFrame(frame);
+      context.revert();
+      particles?.destroy();
+      delete stage.dataset.goldenTransition;
+      delete stage.dataset.goldenReady;
+    },
   };
 }

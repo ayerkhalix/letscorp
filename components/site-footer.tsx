@@ -11,7 +11,7 @@ export function SiteFooter() {
   const homePath = usePathname() === '/' ? '' : '/';
 
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" id="site-footer">
       <div className="frame footer-main">
         <div className="footer-identity">
           <Link href="/" aria-label="Let’s Corp home"><Brand /></Link>

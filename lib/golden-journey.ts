@@ -1,18 +1,6 @@
 import { media } from './media';
 import { membershipJourney } from './membership';
 
-export const goldenChapters = [
-  { id: 'founding-membership', label: 'The Opportunity', title: 'The Golden Arrival', firstBeat: 0 },
-  { id: 'benefits', label: 'Benefits', title: 'Unlock the Ecosystem', firstBeat: 3 },
-  { id: 'opportunity', label: 'Become a Member', title: 'Your Golden Opportunity', firstBeat: 6 },
-] as const;
-
-export const membershipDetailsLinks = [
-  { id: 'local-roots', label: 'Local roots' },
-  { id: 'faq', label: 'FAQ' },
-  { id: 'interest', label: 'Interest' },
-] as const;
-
 export const goldenBeats = [
   'gateway', 'assembly', 'monument',
   'activation', 'orbit', 'business',
@@ -21,7 +9,35 @@ export const goldenBeats = [
 
 export type GoldenBeat = typeof goldenBeats[number];
 
-export const goldenPreviewEvent = 'golden-preview';
+export const goldenPanelHeadings = {
+  founding: 'founding-title',
+  benefits: 'benefits-title',
+  business: 'journey-title',
+  opportunity: 'opportunity-title',
+  paths: 'membership-paths-title',
+  'local-roots': 'audience-title',
+  faq: 'faq-title',
+  interest: 'interest-title',
+} as const;
+
+export type GoldenPanel = keyof typeof goldenPanelHeadings;
+
+export const goldenScenes = [
+  { id: 'founding-membership', label: 'Founding 5,000', beat: 'monument', panel: 'founding', action: 'View founding offer' },
+  { id: 'benefits', label: 'Benefits', beat: 'orbit', panel: 'benefits', action: 'View membership benefits' },
+  { id: 'business', label: 'Business story', beat: 'business', panel: 'business', action: 'View business story' },
+  { id: 'opportunity', label: 'Become a Member', beat: 'convergence', panel: 'opportunity', action: 'View the opportunity' },
+  { id: 'membership-paths', label: 'Membership paths', beat: 'paths', panel: null, action: null },
+  { id: 'founding-offer', label: 'Founding offer', beat: 'finale', panel: 'founding', action: null },
+] as const satisfies readonly { id: string; label: string; beat: GoldenBeat; panel: GoldenPanel | null; action: string | null }[];
+
+export type GoldenScene = typeof goldenScenes[number];
+
+export const membershipDetailsLinks = [
+  { id: 'local-roots', label: 'Local roots' },
+  { id: 'faq', label: 'FAQ' },
+  { id: 'interest', label: 'Register your interest' },
+] as const;
 
 export const goldenObjects = [
   { id: 'work', name: 'Let’s Work', orbit: [-198, -113], town: [-230, -65], turn: -13 },

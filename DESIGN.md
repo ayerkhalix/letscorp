@@ -176,7 +176,7 @@ The homepage’s eight platform stories lead into the Golden Journey. Let’s Ch
 - **Unlock the Ecosystem** activates the card, releases five selectable platform objects into orbit, and moves those objects into a miniature local business.
 - **Your Golden Opportunity** draws the objects back into the card, unfolds the business and professional paths, and aligns the final gateway with the founding offer.
 
-The chapter links sit above the wide reading column, with the CSS and Canvas 2D scene as a muted watermark behind it. Scroll position selects each background scene, which plays to a finished frame. The headings have distinct entrances, including a wipe for the benefits and a depth reveal for the business demo. The watermark ends after Become a Member. The scroll continues through Local roots, the FAQ and Register your interest on both pages, each with its own background. Reduced motion and data saver retain the completed card, static illustrations, chapter navigation and interest form.
+The artwork fills a sticky stage on the homepage and membership page. Scroll position selects a scene, which plays to a finished frame. The chapter links also jump directly to scenes. Selecting a card, tile or storefront opens the related copy in a drawer and holds the stage in place. The finale links to Local roots, the FAQ and Register your interest, each with a static panel background. Reduced motion and data saver retain the same artwork controls and details with still scenes.
 
 ## Do's and Don'ts
 

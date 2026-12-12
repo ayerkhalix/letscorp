@@ -201,7 +201,7 @@ test('the keyboard skip and membership link remain usable', async ({ page }) => 
   await expect(page.locator('.orbit')).toHaveAttribute('data-orbit-revealed', '0');
   await page.locator('.site-header').getByRole('link', { name: 'Become a Founding Member' }).click();
   await expect(page).toHaveURL(/\/#opportunity$/);
-  await expect(page.getByRole('heading', { name: 'Your business. Our shared future.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open founding opportunity' })).toBeInViewport();
   await expect(page.locator('.site-header')).toBeVisible();
 });
 

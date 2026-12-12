@@ -62,7 +62,7 @@ export function AnimatedNavigation() {
           ))}
           <Link href={membershipLinks.page} aria-current={membershipCurrent} onClick={close}>{membershipLinks.navigationLabel}</Link>
         </nav>
-        <div className="header-join" onClick={close}><Action href="#opportunity">{membershipLinks.joinLabel}</Action></div>
+        <div className="header-join" onClick={close}><Action href="#opportunity" native>{membershipLinks.joinLabel}</Action></div>
         <button ref={menuButton} type="button" className="menu-toggle" aria-expanded={panel === 'mobile'} aria-controls="mobile-menu"
           onClick={() => setPanel(panel === 'mobile' ? null : 'mobile')}>
           {panel === 'mobile' ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
@@ -92,7 +92,7 @@ export function AnimatedNavigation() {
           <a href={`${homePath}#ecosystem`} onClick={close}>Our Ecosystem <ArrowUpRight size={19} aria-hidden="true" /></a>
           <Link href={membershipLinks.page} aria-current={membershipCurrent} onClick={close}>{membershipLinks.navigationLabel} <ArrowUpRight size={19} aria-hidden="true" /></Link>
           {chapters.map(({ slug, name }) => <a href={`${homePath}#chapter-${slug}`} key={slug} onClick={close}>Let’s {name}<ArrowUpRight size={19} aria-hidden="true" /></a>)}
-          <div className="mobile-join" onClick={close}><Action href="#opportunity">{membershipLinks.joinLabel}</Action></div>
+          <div className="mobile-join" onClick={close}><Action href="#opportunity" native>{membershipLinks.joinLabel}</Action></div>
         </div>
       </nav>
     </header>

@@ -1,13 +1,23 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { chapters } from '@/lib/platforms';
+import { membershipLinks } from '@/lib/membership';
 import { AssemblyMark, Brand, PlatformIcon } from './identity';
-import { MembershipInterest } from './membership-preview';
+import { Action } from './actions';
+
+export function SkipLink() {
+  const home = usePathname() === '/';
+  return <a href={home ? '#ecosystem' : '#main'} className="skip-link">{home ? 'Skip to ecosystem' : 'Skip to content'}</a>;
+}
 
 export function AnimatedNavigation() {
+  const pathname = usePathname();
+  const homePath = pathname === '/' ? '' : '/';
+  const membershipCurrent = pathname.replace(/\/?$/, '/') === membershipLinks.page ? 'page' : undefined;
   const [panel, setPanel] = useState<'ecosystem' | 'mobile' | null>(null);
   const header = useRef<HTMLElement>(null);
   const ecosystemButton = useRef<HTMLButtonElement>(null);
@@ -48,10 +58,11 @@ export function AnimatedNavigation() {
             Ecosystem <ChevronDown aria-hidden="true" size={14} />
           </button>
           {chapters.slice(0, 2).map(({ slug, name }) => (
-            <Link href={`#chapter-${slug}`} key={slug} onClick={close}>Let’s {name}</Link>
+            <a href={`${homePath}#chapter-${slug}`} key={slug} onClick={close}>Let’s {name}</a>
           ))}
+          <Link href={membershipLinks.page} aria-current={membershipCurrent} onClick={close}>{membershipLinks.navigationLabel}</Link>
         </nav>
-        <div className="header-join" onClick={close}><MembershipInterest /></div>
+        <div className="header-join" onClick={close}><Action href="#opportunity">{membershipLinks.joinLabel}</Action></div>
         <button ref={menuButton} type="button" className="menu-toggle" aria-expanded={panel === 'mobile'} aria-controls="mobile-menu"
           onClick={() => setPanel(panel === 'mobile' ? null : 'mobile')}>
           {panel === 'mobile' ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
@@ -63,24 +74,25 @@ export function AnimatedNavigation() {
           <div className="mega-intro">
             <AssemblyMark />
             <p>One membership.<br />Eight connected platforms.</p>
-            <Link href="#ecosystem" onClick={close}>Explore the ecosystem <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            <a href={`${homePath}#ecosystem`} onClick={close}>Explore the ecosystem <ArrowUpRight size={16} aria-hidden="true" /></a>
           </div>
           <div className="mega-platforms">
             {chapters.map((platform) => (
-              <Link href={`#chapter-${platform.slug}`} key={platform.slug} onClick={close}>
+              <a href={`${homePath}#chapter-${platform.slug}`} key={platform.slug} onClick={close}>
                 <span className="menu-platform-icon" style={{ color: platform.color }}><PlatformIcon slug={platform.slug} /></span>
                 <span><strong>Let’s {platform.name}</strong><small>{platform.category}</small></span>
                 <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
+              </a>
             ))}
           </div>
         </div>
       </div>
       <nav className="mobile-navigation" aria-label="Mobile navigation" id="mobile-menu" hidden={panel !== 'mobile'}>
         <div className="frame">
-          <Link href="#ecosystem" onClick={close}>Our Ecosystem <ArrowUpRight size={19} aria-hidden="true" /></Link>
-          {chapters.map(({ slug, name }) => <Link href={`#chapter-${slug}`} key={slug} onClick={close}>Let’s {name}<ArrowUpRight size={19} aria-hidden="true" /></Link>)}
-          <div className="mobile-join" onClick={close}><MembershipInterest /></div>
+          <a href={`${homePath}#ecosystem`} onClick={close}>Our Ecosystem <ArrowUpRight size={19} aria-hidden="true" /></a>
+          <Link href={membershipLinks.page} aria-current={membershipCurrent} onClick={close}>{membershipLinks.navigationLabel} <ArrowUpRight size={19} aria-hidden="true" /></Link>
+          {chapters.map(({ slug, name }) => <a href={`${homePath}#chapter-${slug}`} key={slug} onClick={close}>Let’s {name}<ArrowUpRight size={19} aria-hidden="true" /></a>)}
+          <div className="mobile-join" onClick={close}><Action href="#opportunity">{membershipLinks.joinLabel}</Action></div>
         </div>
       </nav>
     </header>

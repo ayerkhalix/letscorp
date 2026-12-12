@@ -1,9 +1,15 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ArrowUp } from 'lucide-react';
 import { chapters } from '@/lib/platforms';
+import { membershipLinks } from '@/lib/membership';
 import { Brand } from './identity';
 
 export function SiteFooter() {
+  const homePath = usePathname() === '/' ? '' : '/';
+
   return (
     <footer className="site-footer">
       <div className="frame footer-main">
@@ -13,8 +19,9 @@ export function SiteFooter() {
           <span>Puerto Princesa, Palawan · Philippines</span>
         </div>
         <nav aria-label="Explore Let’s Corp">
-          <Link href="#ecosystem">Ecosystem</Link>
-          {chapters.map(({ slug, name }) => <Link href={`#chapter-${slug}`} key={slug}>Let’s {name}</Link>)}
+          <a href={`${homePath}#ecosystem`}>Ecosystem</a>
+          {chapters.map(({ slug, name }) => <a href={`${homePath}#chapter-${slug}`} key={slug}>Let’s {name}</a>)}
+          <Link href={membershipLinks.page}>{membershipLinks.navigationLabel}</Link>
         </nav>
         <Link aria-label="Back to top" className="back-top" href="#page-top"><ArrowUp size={20} aria-hidden="true" /></Link>
       </div>

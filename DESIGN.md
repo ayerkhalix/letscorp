@@ -164,9 +164,19 @@ Repeat eight-part radial geometry and circles in the mark, orbit, icon wells and
 ## Components
 
 - **Assembly.** Show the cue on navy at first paint. Native scroll reveals the parts, sets the final logo pose, then reveals the heading and navigation. Use live WebGL2 wherever available with motion enabled. Use stills for reduced motion, data saver and renderer fallback.
-- **Navigation and actions.** Pair the approved orbital mark with the Let’s Corp wordmark. The chapter rail gives the current chapter an accent underline. Use the gold pill for membership and the underlined arrow for in-page links. The membership action opens the preview dialog. Inquiry submission is disabled.
+- **Navigation and actions.** Pair the approved orbital mark with the Let’s Corp wordmark. The chapter rail gives the current chapter an accent underline. Use the gold pill for membership and the underlined arrow for in-page links. Membership shortcuts jump to the relevant chapter. The final membership action carries the selected path into the existing interest preview.
 - **Ecosystem.** Reveal each node along an arc with its connector and label. Work through Share link into the story track. Planned entries use outlines, explicit status and a disclosure.
 - **Demos.** Share the screen shell and title strip. Keep product controls legible throughout the motion. Synchronize Work’s search results, map pins and profile. Preserve Chat’s reply state per sample thread. Use original layouts for the other six examples.
+
+## The Golden Journey
+
+The homepage’s eight platform stories lead into the Golden Journey. Let’s Chat also provides a direct link to the opening chapter.
+
+- **The Golden Arrival** opens a particle gateway, fits eight metallic fragments into the Founding Gold Member card, and raises the programme’s 5,000 limit behind it.
+- **Unlock the Ecosystem** activates the card, releases five selectable platform objects into orbit, and moves those objects into a miniature local business.
+- **Your Golden Opportunity** draws the objects back into the card, unfolds the business and professional paths, and aligns the final gateway with the founding offer.
+
+The chapter links sit above the wide reading column, with the CSS and Canvas 2D scene as a muted watermark behind it. Scroll position selects each background scene, which plays to a finished frame. The headings have distinct entrances, including a wipe for the benefits and a depth reveal for the business demo. The watermark ends after Become a Member. The scroll continues through Local roots, the FAQ and Register your interest on both pages, each with its own background. Reduced motion and data saver retain the completed card, static illustrations, chapter navigation and interest form.
 
 ## Do's and Don'ts
 

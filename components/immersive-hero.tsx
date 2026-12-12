@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowDown, MapPin } from 'lucide-react';
+import { membershipLinks } from '@/lib/membership';
 import { Action } from './actions';
-import { MembershipInterest } from './membership-preview';
 import { IntroMotion } from './intro-motion';
 
 export function ImmersiveHero() {
@@ -13,7 +13,7 @@ export function ImmersiveHero() {
             <p className="hero-position"><span />The Membership Club for Local Commerce</p>
             <p className="hero-summary">One membership. Eight connected platforms.<br className="hero-desktop-break" /> A stronger community of businesses and people.</p>
             <div className="hero-actions">
-              <MembershipInterest />
+              <Action href="#opportunity">{membershipLinks.joinLabel}</Action>
               <Action href="#ecosystem" style="text" down>Explore the Ecosystem</Action>
             </div>
           </div>

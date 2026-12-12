@@ -15,6 +15,7 @@ export function ModuleShowcase() {
         <div className="module-actions">
           <p className="chapter-status">{planned ? 'Planned expansion' : 'In development'}</p>
           <a href={`#demo-${slug}`} className="action action--text">{demoAction} <ArrowRight size={17} aria-hidden="true" /></a>
+          {slug === 'chat' && <a href="#founding-membership" className="action action--text golden-chat-link">Enter the Golden Journey <ArrowRight size={17} aria-hidden="true" /></a>}
         </div>
       </div>
       <ProductDemonstration slug={slug} />

@@ -190,7 +190,7 @@ test('the mouse wheel advances the story in a narrow desktop preview', async ({ 
   await expect(page.locator('#demo-work')).toBeInViewport();
 });
 
-test('the keyboard skip and membership dialog remain usable', async ({ page }) => {
+test('the keyboard skip and membership link remain usable', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.keyboard.press('Tab');
@@ -199,10 +199,10 @@ test('the keyboard skip and membership dialog remain usable', async ({ page }) =
   await skip.press('Enter');
   await expect(page.locator('#ecosystem')).toBeFocused();
   await expect(page.locator('.orbit')).toHaveAttribute('data-orbit-revealed', '0');
-  await page.locator('.site-header').getByRole('button', { name: 'Become a Founding Member' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Membership inquiries are disabled in this preview.');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.locator('.site-header').getByRole('link', { name: 'Become a Founding Member' }).click();
+  await expect(page).toHaveURL(/\/#opportunity$/);
+  await expect(page.getByRole('heading', { name: 'Your business. Our shared future.' })).toBeVisible();
+  await expect(page.locator('.site-header')).toBeVisible();
 });
 
 test('reduced motion exposes all chapters and the six additional interactive demos', async ({ page }) => {

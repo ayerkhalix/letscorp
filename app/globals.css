@@ -2,6 +2,8 @@
 @import "./demos.css";
 @import "./experience.css";
 @import "./stories.css";
+@import "./membership.css";
+@import "./golden-journey.css";
 
 :root {
   --navy: #061426;
@@ -32,7 +34,7 @@ button:disabled { cursor: default; }
 a { text-decoration: none; }
 em { font-style: italic; }
 :focus-visible { outline: 2px solid #2876df; outline-offset: 4px; }
-.hero :focus-visible, .site-header :focus-visible, .site-footer :focus-visible, .membership-section :focus-visible { outline-color: var(--gold); }
+.hero :focus-visible, .site-header :focus-visible, .site-footer :focus-visible { outline-color: var(--gold); }
 ::selection { background: #f8c52c; color: #061426; }
 [hidden] { display: none !important; }
 [id] { scroll-margin-top: calc(var(--header) + 16px); }
@@ -164,15 +166,6 @@ em { font-style: italic; }
 .chapter-status { display: inline-flex; align-items: center; gap: 8px; font: .71rem var(--mono); letter-spacing: .055em; text-transform: uppercase; color: var(--chapter-muted); margin: 22px 0 9px; }
 .chapter-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); border: 1px solid currentColor; }
 .mobile-join { margin-top: 24px; }
-
-.membership-preview { position: fixed; inset: 0; margin: auto; width: min(455px, calc(100vw - 40px)); max-height: calc(100dvh - 40px); background: var(--navy); color: var(--paper); border: 1px solid #3d526e; padding: 0; box-shadow: 0 20px 70px #0106119c; border-radius: 14px; }
-.membership-preview::backdrop { background: #020911bf; }
-.membership-preview > div { position: relative; padding: 42px 30px 32px; }
-.membership-preview h2 { font-size: clamp(1.6rem, 6vw, 2.15rem); font-weight: 750; line-height: 1.1; margin: 13px 0; }
-.membership-preview p { color: var(--light-muted); }
-.membership-close { position: absolute; right: 12px; top: 8px; }
-.membership-close button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--paper); }
-.membership-close button:focus-visible { outline-color: var(--gold); }
 
 .site-footer { background: #061426; color: var(--paper); border-top: 1px solid #273d58; }
 .footer-main { display: flex; gap: 36px; align-items: center; justify-content: space-between; padding-block: 61px; }

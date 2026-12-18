@@ -8,7 +8,6 @@ import {
 import { Action } from './actions';
 import { FoundingMembership } from './founding-membership';
 import { PlatformIcon } from './identity';
-import { MembershipDetails } from './membership-details';
 import { MembershipJourney } from './membership-journey';
 
 function Benefits({ home, benefit, onOverview }: { home: boolean; benefit: GoldenBenefit | null; onOverview: () => void }) {
@@ -106,28 +105,32 @@ export function GoldenPanels({
     <dialog className="golden-panel" id="golden-details" ref={dialogRef} data-panel={panel ?? undefined}
       aria-labelledby={panel ? goldenPanelHeadings[panel] : undefined}
       onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={onClick}>
-      <div className="golden-panel-bar">
-        <span>{programmeName}</span>
-        <button type="button" aria-label="Close details" onClick={onClose}><X size={22} aria-hidden="true" /></button>
-      </div>
-      <div className="golden-panel-body">
-        {panel === 'founding' && (
-          <FoundingMembership home={home} reversed={reversed} onReverse={onReverse}
-            joinHref={finale ? membershipProgramme.registration?.[path] ?? '#interest' : '#opportunity'} />
-        )}
-        {panel === 'benefits' && <Benefits home={home} benefit={benefit} onOverview={onOverview} />}
-        {panel === 'business' && <MembershipJourney example={example} active={step} onExample={onExample} onStep={onStep} />}
-        {panel === 'opportunity' && (
-          <div className="golden-panel-copy">
-            <p className="membership-eyebrow">Your Golden Opportunity</p>
-            <h2 className="display-title" id="opportunity-title" tabIndex={-1}>Your business. <em>Our shared future.</em></h2>
-            <p className="membership-lead">Become one of the {programmeName}.</p>
-            <p className="golden-body">{membershipProgramme.eligibility} The opportunity is limited to the first {foundingLimit} members.</p>
-            <div className="golden-panel-actions"><Action href="#membership-paths" native>Choose your membership</Action></div>
+      <div className="golden-flip">
+        <div className="golden-flip-front" inert aria-hidden="true" />
+        <div className="golden-panel-back">
+          <div className="golden-panel-bar">
+            <span>{programmeName}</span>
+            <button type="button" aria-label="Close details" onClick={onClose}><X size={22} aria-hidden="true" /></button>
           </div>
-        )}
-        {panel === 'paths' && <Paths path={path} onPathChange={onPathChange} />}
-        <MembershipDetails panel={panel} path={path} onPathChange={onPathChange} />
+          <div className="golden-panel-body">
+            {panel === 'founding' && (
+              <FoundingMembership home={home} reversed={reversed} onReverse={onReverse}
+                joinHref={finale ? membershipProgramme.registration?.[path] ?? '#interest' : '#opportunity'} />
+            )}
+            {panel === 'benefits' && <Benefits home={home} benefit={benefit} onOverview={onOverview} />}
+            {panel === 'business' && <MembershipJourney example={example} active={step} onExample={onExample} onStep={onStep} />}
+            {panel === 'opportunity' && (
+              <div className="golden-panel-copy">
+                <p className="membership-eyebrow">Your Golden Opportunity</p>
+                <h2 className="display-title" id="opportunity-title" tabIndex={-1}>Your business. <em>Our shared future.</em></h2>
+                <p className="membership-lead">Become one of the {programmeName}.</p>
+                <p className="golden-body">{membershipProgramme.eligibility} The opportunity is limited to the first {foundingLimit} members.</p>
+                <div className="golden-panel-actions"><Action href="#membership-paths" native>Choose your membership</Action></div>
+              </div>
+            )}
+            {panel === 'paths' && <Paths path={path} onPathChange={onPathChange} />}
+          </div>
+        </div>
       </div>
     </dialog>
   );

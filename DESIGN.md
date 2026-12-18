@@ -176,7 +176,7 @@ The homepage’s eight platform stories lead into the Golden Journey. Let’s Ch
 - **Unlock the Ecosystem** activates the card, releases five selectable platform objects into orbit, and moves those objects into a miniature local business.
 - **Your Golden Opportunity** draws the objects back into the card, unfolds the business and professional paths, and aligns the final gateway with the founding offer.
 
-The artwork fills a sticky stage on the homepage and membership page. Scroll position selects a scene, which plays to a finished frame. The chapter links also jump directly to scenes. Selecting a card, tile or storefront opens the related copy in a drawer and holds the stage in place. The finale links to Local roots, the FAQ and Register your interest, each with a static panel background. Reduced motion and data saver retain the same artwork controls and details with still scenes.
+The artwork fills a sticky stage on the homepage and membership page. Scroll position selects a scene, which plays to a finished frame. The chapter links also jump directly to scenes. Selecting a card, tile or storefront flips its artwork into a centered dialog while the stage recedes. Dismissal reverses the flip and returns focus to the original control. The finale leads directly into three full-height chapters. Routes radiate from Palawan, paired banks of questions unfold, and 5,000 points gather above the interest preview. Each chapter is also a direct anchor destination. Reduced motion keeps the artwork, details and form available without the transitions.
 
 ## Do's and Don'ts
 

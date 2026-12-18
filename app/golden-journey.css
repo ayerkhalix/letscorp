@@ -16,8 +16,7 @@
   height: 380px;
 }
 .golden-stop:last-child { height: var(--golden-height); }
-.golden-detail-anchor { position: absolute; inset: 0 auto auto 0; }
-.golden-journey :is(.golden-stop, .golden-detail-anchor) { scroll-margin-top: var(--header); }
+.golden-journey .golden-stop { scroll-margin-top: var(--header); }
 .golden-experience {
   position: sticky;
   top: var(--header);
@@ -231,6 +230,7 @@
 .golden-object[data-focused="true"], .golden-stage[data-golden-hover] .golden-object:hover { z-index: 4; }
 .golden-object[data-focused="true"] .golden-object-focus,
 .golden-stage[data-golden-hover] .golden-object:hover .golden-object-focus { transform: translateY(-10px) scale(1.19); filter: drop-shadow(0 0 16px #efbc6e87); }
+.golden-journey:has(.golden-panel[data-closing]) .golden-object-focus { transform: none; filter: none; transition: none; }
 .golden-object-focus > p { text-align: center; color: #ffebc4; font: clamp(13px, calc(10px / var(--golden-scale)), 23px) / 1.2 var(--mono); margin-top: 7px; }
 .golden-prop-design { height: 84px; border: 1px solid #82a7d492; border-radius: 9px; background: #102c48; box-shadow: 0 6px 0 #040d1b, 0 12px 22px #010611af; }
 .golden-directory { display: grid; gap: 3px; padding: 6px; color: #e9f4ff; }
@@ -466,41 +466,77 @@ html:has(.golden-panel[open]) body { padding-inline-end: var(--golden-scrollbar,
 .golden-panel {
   --panel-accent: #ffda94;
   --panel-rule: #536681;
+  --panel-height: min(90dvh, 940px);
+  --panel-light: 90%;
   position: fixed;
-  inset: 0 0 0 auto;
+  inset: 0;
   margin: 0;
-  width: min(660px, 100%);
+  width: 100%;
   max-width: none;
   height: 100dvh;
   max-height: none;
-  overflow: hidden;
+  padding: 0;
   border: 0;
-  border-inline-start: 1px solid #88724e;
-  background: #0d1d2f;
+  overflow: clip;
+  background: transparent;
   color: var(--paper);
 }
-.golden-panel[open] { display: flex; flex-direction: column; }
-.golden-panel::backdrop { background: #030916a6; }
+.golden-panel[open] { display: grid; place-items: center; }
+.golden-panel::backdrop { background: #020813ad; backdrop-filter: blur(5px); }
+.golden-panel[data-panel="business"], .golden-panel[data-panel="paths"] { --panel-light: 16%; }
+.golden-flip {
+  position: relative;
+  width: min(820px, 92vw);
+  transform-style: preserve-3d;
+}
+.golden-flip-front, .golden-panel-back { backface-visibility: hidden; }
+.golden-flip-front {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: rotateY(180deg);
+  filter: drop-shadow(0 0 22px #f5bd5c88);
+}
+.golden-panel-back {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: var(--panel-height);
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid #d6ad6a;
+  box-shadow: inset 0 0 34px #98baf615, 0 5px 0 #6f5734, 0 38px 85px #000915ab;
+  background: radial-gradient(ellipse at var(--panel-light) 0%, #23415f, transparent 62%), linear-gradient(140deg, #102641, #091929 85%);
+}
+.golden-panel-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 20%, #ffe5aa29 45%, transparent 68%);
+  opacity: 0;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .golden-panel[open] { animation: golden-panel-in 340ms var(--ease-out) backwards; }
-  .golden-panel[open]::backdrop { animation: golden-panel-backdrop-in 230ms ease-out backwards; }
+  .golden-panel[open]::backdrop { animation: golden-dim 520ms ease-out both; }
+  .golden-panel[open][data-closing]::backdrop { animation: golden-undim 510ms ease-in both; }
+  .golden-panel[open] .golden-panel-back::after { animation: golden-sheen 670ms 155ms ease-out; }
+  .golden-panel[open] .golden-panel-copy > * { animation: golden-reveal 430ms 320ms var(--ease-out) backwards; }
+  .golden-panel[open] .golden-panel-copy > :nth-child(2) { animation-delay: 370ms; }
+  .golden-panel[open] .golden-panel-copy > :nth-child(3) { animation-delay: 425ms; }
+  .golden-panel[open] .golden-panel-copy > :nth-child(n+4) { animation-delay: 480ms; }
+  .golden-panel[open] .golden-panel-copy > :is(.golden-demo, .golden-panel-paths) { animation-delay: 530ms; --reveal-angle: -6deg; }
+  .golden-panel[data-closing] .golden-panel-body { transition: opacity 225ms ease-in; opacity: 0; }
 }
-@keyframes golden-panel-in {
-  from { transform: translate(var(--golden-panel-enter-x, 100%), var(--golden-panel-enter-y, 0%)); }
-  to { transform: translate(0, 0); }
+@keyframes golden-dim { from { background: transparent; backdrop-filter: blur(0); } }
+@keyframes golden-undim { to { background: transparent; backdrop-filter: blur(0); } }
+@keyframes golden-sheen {
+  from { transform: translateX(-85%); opacity: 0; }
+  40% { opacity: 1; }
+  to { transform: translateX(85%); opacity: 0; }
 }
-@keyframes golden-panel-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes golden-reveal {
+  from { transform: perspective(850px) translateY(22px) rotateX(var(--reveal-angle, 0deg)); opacity: 0; }
 }
-.golden-panel:is([data-panel="local-roots"], [data-panel="faq"]) {
-  --panel-accent: #795103;
-  --panel-rule: #c3ccd0;
-  background: var(--paper);
-  color: var(--ink);
-}
-.golden-panel[data-panel="faq"] { background: #edeee9; }
-.golden-panel[data-panel="interest"] { background: radial-gradient(ellipse at 68% 38%, var(--deep), var(--studio) 68%); }
 .golden-panel-bar {
   display: flex;
   align-items: center;
@@ -529,11 +565,6 @@ html:has(.golden-panel[open]) body { padding-inline-end: var(--golden-scrollbar,
 .golden-panel-copy .display-title { font-size: clamp(2.4rem, 5vw, 4.25rem); text-wrap: balance; }
 .golden-panel-copy .display-title:focus { outline: none; }
 .golden-panel-copy :is(.membership-eyebrow, .display-title em) { color: var(--panel-accent); }
-.golden-panel-copy .membership-description { margin-top: 15px; }
-.golden-panel-copy.membership-audience .membership-examples { margin-top: 24px; }
-.golden-panel-copy.membership-faq { border: 0; }
-.golden-panel-copy .membership-questions { margin-top: 27px; }
-.golden-panel-copy .membership-interest-form, .golden-panel-copy .membership-registration { margin-top: 25px; }
 .golden-panel-actions { margin-top: 23px; }
 .golden-body { color: var(--golden-text); font-size: clamp(1rem, 1.4vw, 1.14rem); margin-top: 15px; }
 .golden-benefit-list { margin-top: 26px; }
@@ -589,8 +620,42 @@ html:has(.golden-panel[open]) body { padding-inline-end: var(--golden-scrollbar,
   .golden-step { padding-inline: 7px; }
   .golden-step span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .golden-world { --golden-scale: .46; }
-  .golden-panel { border: 0; --golden-panel-enter-x: 0%; --golden-panel-enter-y: 100%; }
+  .golden-panel { --panel-height: calc(100dvh - 38px); }
+  .golden-flip { width: calc(100vw - 28px); }
+  .golden-panel-back { border-radius: 16px; }
+  .golden-panel-copy { padding-inline: 19px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .golden-card-turn, .golden-object-focus, .golden-path-face, .golden-hotspot-mark { transition: none; }
+}
+
+.founding-offer-heading { display: flex; align-items: center; gap: 18px; }
+.founding-offer-heading .display-title { font-size: clamp(2.25rem, 4vw, 3.15rem); }
+.founding-card-control { display: grid; justify-items: center; width: 28%; gap: 17px; flex: none; }
+.founding-preview { position: relative; perspective: 720px; transform: rotate(-6deg); width: 100%; aspect-ratio: 1.72; }
+.founding-preview .founding-card-mark { width: 28%; top: 5%; }
+.founding-preview .founding-art-card { border-radius: 9px; }
+.founding-preview .founding-card-face > div { padding-top: 4px; }
+.founding-preview .founding-card-face > div strong { font-size: .74rem; }
+.founding-preview .founding-card-face > div span { font-size: .43rem; }
+.founding-preview .founding-card-face .brand { font-size: .75rem; }
+.golden-flip-front .golden-card-turn { transition: none; }
+.golden-example-photo { float: right; margin: 0 0 12px 20px; border-radius: 8px; object-fit: cover; height: 114px; }
+.membership-journey-step { display: flow-root; }
+@media (prefers-reduced-motion: no-preference) {
+  .golden-example-photo { animation: golden-photo-in 550ms var(--ease-out) backwards; }
+  .golden-panel[open] .founding-preview { animation: golden-photo-in 620ms 450ms var(--ease-out) backwards; }
+}
+@keyframes golden-photo-in {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); translate: -12px 4px; }
+  to { opacity: 1; clip-path: inset(0); translate: 0 0; }
+}
+@media (min-width: 761px) and (max-height: 950px) {
+  .golden-panel-copy { padding-block: 26px; }
+  .membership-intro-copy .membership-rate { margin-block: 16px; }
+}
+@media (max-width: 760px) {
+  .founding-offer-heading { flex-direction: column; align-items: flex-start; }
+  .founding-card-control { width: min(214px, 100%); margin: 8px auto; }
+  .golden-example-photo { width: 100%; height: 125px; margin: 0 0 14px; float: none; }
 }

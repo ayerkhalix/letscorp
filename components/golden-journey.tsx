@@ -3,11 +3,13 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react';
 import { goldenObjects, goldenPanelHeadings, goldenScenarios, goldenScenes, membershipDetailsLinks, type GoldenBenefit, type GoldenPanel } from '@/lib/golden-journey';
+import { flipMilestone } from '@/lib/golden-flip';
 import type { createGoldenMotion } from '@/lib/golden-motion';
 import { membershipPaths, type MembershipPath } from '@/lib/membership';
 import { motionQuery } from '@/lib/sequence-timing';
 import { GoldenPanels } from './golden-panels';
 import { GoldenStage } from './golden-stage';
+import { MembershipDetails } from './membership-details';
 
 const lastScene = goldenScenes.length - 1;
 
@@ -35,7 +37,7 @@ export function GoldenJourney({ home = false }: { home?: boolean }) {
   const motion = useRef<ReturnType<typeof createGoldenMotion>>(null);
   const currentScene = useRef(0);
   const opener = useRef<HTMLElement | null>(null);
-  const returnHash = useRef<string | null>(null);
+  const flip = useRef<ReturnType<typeof flipMilestone>>(undefined);
   const [sceneIndex, setSceneIndex] = useState(0);
   const [panel, setPanel] = useState<GoldenPanel | null>(null);
   const [benefit, setBenefit] = useState<GoldenBenefit | null>(null);
@@ -66,19 +68,16 @@ export function GoldenJourney({ home = false }: { home?: boolean }) {
     selectScene(index, animate);
   }, [selectScene]);
 
-  const showPanel = useCallback((next: GoldenPanel, trigger: HTMLElement | null = null) => {
+  const showPanel = useCallback((next: GoldenPanel, trigger: HTMLElement) => {
     if (!dialog.current?.open) opener.current = trigger;
     stage.current?.removeAttribute('data-golden-hover');
     motion.current?.show(goldenScenes[currentScene.current].beat);
     setPanel(next);
   }, []);
 
-  const closePanel = useCallback((focus = true, restoreLocation = true) => {
-    if (restoreLocation && detailAt(window.location.hash)) {
-      const hash = returnHash.current ?? `#${goldenScenes[currentScene.current].id}`;
-      window.history.replaceState(null, '', hash || window.location.pathname + window.location.search);
-    }
-    returnHash.current = null;
+  const closePanel = useCallback((focus = true) => {
+    flip.current?.destroy();
+    flip.current = undefined;
     // Release native modal focus before a link can move it to another section.
     dialog.current?.close();
     document.documentElement.style.removeProperty('--golden-scrollbar');
@@ -93,6 +92,11 @@ export function GoldenJourney({ home = false }: { home?: boolean }) {
     setBenefit(null);
   }, []);
 
+  function dismissPanel() {
+    if (flip.current) flip.current.close(closePanel);
+    else closePanel();
+  }
+
   useLayoutEffect(() => {
     const element = dialog.current;
     if (!element || !panel) return;
@@ -100,6 +104,7 @@ export function GoldenJourney({ home = false }: { home?: boolean }) {
       const documentRoot = document.documentElement;
       documentRoot.style.setProperty('--golden-scrollbar', `${innerWidth - documentRoot.clientWidth}px`);
       element.showModal();
+      if (opener.current && stage.current) flip.current = flipMilestone(element, opener.current, stage.current);
     }
     const body = element.querySelector('.golden-panel-body');
     if (body) body.scrollTop = 0;
@@ -180,16 +185,9 @@ export function GoldenJourney({ home = false }: { home?: boolean }) {
     function followLocation() {
       const hash = window.location.hash;
       const target = goldenScenes.findIndex(({ id }) => hash === `#${id}`);
-      const detail = detailAt(hash);
-
-      if (detail) {
-        jumpToScene(lastScene, false);
-        showPanel(detail);
-      } else {
-        if (dialog.current?.open) closePanel(false, false);
-        if (target >= 0) jumpToScene(target, true);
-        else scheduleScroll();
-      }
+      if (dialog.current?.open) closePanel(false);
+      if (target >= 0) jumpToScene(target, true);
+      else scheduleScroll();
     }
 
     const observer = new ResizeObserver(resize);
@@ -209,6 +207,7 @@ export function GoldenJourney({ home = false }: { home?: boolean }) {
       motion.current?.destroy();
       motion.current = null;
       delete visual.dataset.goldenLoading;
+      flip.current?.destroy();
       document.documentElement.style.removeProperty('--golden-scrollbar');
       cancelAnimationFrame(frame);
       cancelAnimationFrame(readyFrame);
@@ -217,37 +216,28 @@ export function GoldenJourney({ home = false }: { home?: boolean }) {
       window.removeEventListener('popstate', followLocation);
       prefersMotion.removeEventListener('change', configureMotion);
     };
-  }, [closePanel, jumpToScene, selectScene, showPanel]);
+  }, [closePanel, jumpToScene, selectScene]);
 
   function goToScene(index: number, fromPanel = false) {
     const hash = `#${goldenScenes[index].id}`;
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
-    if (fromPanel) closePanel(false, false);
+    if (fromPanel) closePanel(false);
     jumpToScene(index, true);
     if (fromPanel) {
       requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(`.golden-progress a[href="${hash}"]`)?.focus({ preventScroll: true }));
     }
   }
 
-  function openDetail(detail: NonNullable<ReturnType<typeof detailAt>>, trigger?: HTMLElement) {
-    const hash = `#${detail}`;
-    if (window.location.hash !== hash) {
-      returnHash.current ??= window.location.hash;
-      window.history.pushState(null, '', hash);
-    }
-    showPanel(detail, trigger);
-  }
-
   function followPanelLink(event: MouseEvent<HTMLDialogElement>) {
     if (!isPlainClick(event)) return;
     if (event.target === event.currentTarget) {
-      closePanel();
+      dismissPanel();
       return;
     }
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
     if (!link) return;
     if (event.defaultPrevented) {
-      closePanel(false, false);
+      closePanel(false);
       return;
     }
     const href = link.getAttribute('href') ?? '';
@@ -255,12 +245,16 @@ export function GoldenJourney({ home = false }: { home?: boolean }) {
     const target = goldenScenes.findIndex(({ id }) => href === `#${id}`);
     if (detail) {
       event.preventDefault();
-      openDetail(detail);
+      closePanel(false);
+      if (location.hash !== href) history.pushState(null, '', href);
+      const destination = document.getElementById(detail);
+      destination?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      destination?.querySelector('h2')?.focus({ preventScroll: true });
     } else if (target >= 0) {
       event.preventDefault();
       goToScene(target, true);
     } else {
-      closePanel(false, false);
+      closePanel(false);
     }
   }
 
@@ -274,79 +268,74 @@ export function GoldenJourney({ home = false }: { home?: boolean }) {
     : panel === 'business' ? goldenObjects.find(({ id }) => id === stepPlatform)?.id ?? null : null;
 
   return (
-    <section className="golden-journey" ref={root} aria-labelledby="golden-journey-title" data-golden-motion="static" data-golden-beat={scene.beat}>
-      <div className="golden-runway" aria-hidden="true">
-        {goldenScenes.map(({ id }, index) => (
-          <div key={id} className="golden-stop" id={id} data-golden-stop="">
-            {index === lastScene && membershipDetailsLinks.map(({ id }) => <span className="golden-detail-anchor" key={id} id={id} />)}
-          </div>
-        ))}
-      </div>
-
-      <div className="golden-experience">
-        <div className="frame golden-stage-header">
-          <Heading className="golden-stage-title" id="golden-journey-title">The <em>Golden Journey</em></Heading>
-          <nav className="golden-progress" aria-label="Golden Journey chapters">
-            <div className="golden-progress-line" aria-hidden="true"
-              style={{ '--golden-chapter-progress': `${sceneIndex / lastScene * 100}%` } as CSSProperties} />
-            <ol>
-              {goldenScenes.map(({ id, label }, index) => (
-                <li key={id}>
-                  <a href={`#${id}`} aria-current={sceneIndex === index ? 'location' : undefined} onClick={(event) => {
-                    if (event.defaultPrevented || !isPlainClick(event)) return;
-                    event.preventDefault();
-                    goToScene(index);
-                  }}>{label}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+    <>
+      <section className="golden-journey" ref={root} aria-labelledby="golden-journey-title" data-golden-motion="static" data-golden-beat={scene.beat}>
+        <div className="golden-runway" aria-hidden="true">
+          {goldenScenes.map(({ id }) => <div key={id} className="golden-stop" id={id} data-golden-stop="" />)}
         </div>
 
-        <GoldenStage stageRef={stage} scene={scene} scenario={goldenScenarios[example]} focus={focus} path={path} reversed={reversed}
-          onPanel={openArtwork}
-          onBenefit={(id, trigger) => { setBenefit(id); showPanel('benefits', trigger); }}
-          onPath={(next, trigger) => { selectPath(next); showPanel('paths', trigger); }} />
-
-        <div className="frame golden-stage-controls">
-          <button className="golden-step" type="button" disabled={sceneIndex === 0} onClick={() => goToScene(sceneIndex - 1)}>
-            <ArrowLeft size={19} aria-hidden="true" /><span>Previous</span>
-          </button>
-          <div className="golden-scene-actions">
-            {scene.beat === 'finale' ? (
-              <nav aria-label="More membership information">
-                {membershipDetailsLinks.map(({ id, label }) => (
-                  <a key={id} href={`#${id}`} aria-haspopup="dialog" aria-controls="golden-details" onClick={(event) => {
-                    if (event.defaultPrevented || !isPlainClick(event)) return;
-                    event.preventDefault();
-                    openDetail(id, event.currentTarget);
-                  }}>{label}<ArrowUpRight size={14} aria-hidden="true" /></a>
+        <div className="golden-experience">
+          <div className="frame golden-stage-header">
+            <Heading className="golden-stage-title" id="golden-journey-title">The <em>Golden Journey</em></Heading>
+            <nav className="golden-progress" aria-label="Golden Journey chapters">
+              <div className="golden-progress-line" aria-hidden="true"
+                style={{ '--golden-chapter-progress': `${sceneIndex / lastScene * 100}%` } as CSSProperties} />
+              <ol>
+                {goldenScenes.map(({ id, label }, index) => (
+                  <li key={id}>
+                    <a href={`#${id}`} aria-current={sceneIndex === index ? 'location' : undefined} onClick={(event) => {
+                      if (event.defaultPrevented || !isPlainClick(event)) return;
+                      event.preventDefault();
+                      goToScene(index);
+                    }}>{label}</a>
+                  </li>
                 ))}
-              </nav>
-            ) : sceneAction && scenePanel ? (
-              <button className="golden-scene-action" type="button" aria-haspopup="dialog" aria-controls="golden-details"
-                onClick={(event) => openArtwork(scenePanel, event.currentTarget)}>
-                {sceneAction}<ArrowUpRight size={16} aria-hidden="true" />
+              </ol>
+            </nav>
+          </div>
+
+          <GoldenStage stageRef={stage} scene={scene} scenario={goldenScenarios[example]} focus={focus} path={path} reversed={reversed}
+            onPanel={openArtwork}
+            onBenefit={(id, trigger) => { setBenefit(id); showPanel('benefits', trigger); }}
+            onPath={(next, trigger) => { selectPath(next); showPanel('paths', trigger); }} />
+
+          <div className="frame golden-stage-controls">
+            <button className="golden-step" type="button" disabled={sceneIndex === 0} onClick={() => goToScene(sceneIndex - 1)}>
+              <ArrowLeft size={19} aria-hidden="true" /><span>Previous</span>
+            </button>
+            <div className="golden-scene-actions">
+              {scene.beat === 'finale' ? (
+                <nav aria-label="More membership information">
+                  {membershipDetailsLinks.map(({ id, label }) => (
+                    <a key={id} href={`#${id}`}>{label}<ArrowUpRight size={14} aria-hidden="true" /></a>
+                  ))}
+                </nav>
+              ) : sceneAction && scenePanel ? (
+                <button className="golden-scene-action" type="button" aria-haspopup="dialog" aria-controls="golden-details"
+                  onClick={(event) => openArtwork(scenePanel, event.currentTarget)}>
+                  {sceneAction}<ArrowUpRight size={16} aria-hidden="true" />
+                </button>
+              ) : (
+                <p className="golden-scene-hint">Choose a membership card</p>
+              )}
+            </div>
+            {sceneIndex < lastScene ? (
+              <button className="golden-step" type="button" onClick={() => goToScene(sceneIndex + 1)}>
+                <span>Next scene</span><ArrowRight size={19} aria-hidden="true" />
               </button>
             ) : (
-              <p className="golden-scene-hint">Choose a membership card</p>
+              <a className="golden-step" href="#local-roots" aria-label="Continue to Local roots"><ArrowDown size={19} aria-hidden="true" /></a>
             )}
           </div>
-          {sceneIndex < lastScene ? (
-            <button className="golden-step" type="button" onClick={() => goToScene(sceneIndex + 1)}>
-              <span>Next scene</span><ArrowRight size={19} aria-hidden="true" />
-            </button>
-          ) : (
-            <a className="golden-step" href="#site-footer" aria-label="Continue to the site footer"><ArrowDown size={19} aria-hidden="true" /></a>
-          )}
         </div>
-      </div>
 
-      <GoldenPanels panel={panel} dialogRef={dialog} onClose={() => closePanel()} onClick={followPanelLink}
-        home={home} benefit={benefit} onOverview={() => setBenefit(null)}
-        example={example} step={step} onExample={(index) => { setExample(index); setStep(0); }} onStep={setStep}
-        path={path} onPathChange={selectPath} reversed={reversed} onReverse={() => setReversed(!reversed)}
-        finale={scene.beat === 'finale'} />
-    </section>
+        <GoldenPanels panel={panel} dialogRef={dialog} onClose={dismissPanel} onClick={followPanelLink}
+          home={home} benefit={benefit} onOverview={() => setBenefit(null)}
+          example={example} step={step} onExample={(index) => { setExample(index); setStep(0); }} onStep={setStep}
+          path={path} onPathChange={selectPath} reversed={reversed} onReverse={() => setReversed(!reversed)}
+          finale={scene.beat === 'finale'} />
+      </section>
+      <MembershipDetails path={path} onPathChange={selectPath} />
+    </>
   );
 }

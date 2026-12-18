@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { goldenScenarios } from '@/lib/golden-journey';
 import { membershipJourney } from '@/lib/membership';
 import { platforms } from '@/lib/platforms';
@@ -22,6 +23,7 @@ export function MembershipJourney({ example, active, onExample, onStep }: {
       <div className="golden-demo">
         <DemoSwitch label="Business journey steps" options={steps} current={active} onChange={onStep} />
         <div className="membership-journey-step" role="status">
+          <Image className="golden-example-photo" key={example} src={scenario.image} alt="" width={148} height={114} />
           <p className="membership-eyebrow">{scenario.name} · Let’s {platform?.name}</p>
           <h3>{step.title}</h3>
           <p>{step.description}</p>

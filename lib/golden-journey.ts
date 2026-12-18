@@ -15,9 +15,6 @@ export const goldenPanelHeadings = {
   business: 'journey-title',
   opportunity: 'opportunity-title',
   paths: 'membership-paths-title',
-  'local-roots': 'audience-title',
-  faq: 'faq-title',
-  interest: 'interest-title',
 } as const;
 
 export type GoldenPanel = keyof typeof goldenPanelHeadings;

@@ -64,9 +64,6 @@ test('the desktop path cards settle and open the selected path at the same scrol
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Choose your membership.' })).toBeVisible();
   await expect(professionalCard).toHaveAttribute('data-selected', 'true');
-  await dialog.getByRole('link', { name: 'Preview professional membership' }).click();
-  await expect(page).toHaveURL(/\/#interest$/);
-  await expect(dialog.getByRole('radio', { name: 'Professional Membership' })).toBeChecked();
   await dialog.getByRole('button', { name: 'Close details' }).click();
   await expect(professional).toBeFocused();
   expect(await page.evaluate(() => scrollY)).toBe(scroll);
@@ -81,23 +78,30 @@ test('the desktop path cards settle and open the selected path at the same scrol
   await expect(professionalCard).toHaveCSS('opacity', '0');
 });
 
-test('the finale opens Local roots and FAQ on their own static panels', async ({ page }) => {
+test('the finale flows into three independent chapters with keyboard-accessible questions', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1100 });
   await page.goto('/membership/#founding-offer');
   const journey = page.locator('.golden-journey');
   await expect(journey).toHaveAttribute('data-golden-beat', 'finale');
-  const dialog = page.getByRole('dialog');
-  const roots = journey.getByRole('link', { name: 'Local roots' });
-  await roots.click();
-  await expect(page).toHaveURL(/\/#local-roots$/);
-  await expect(dialog.getByRole('heading', { name: 'Local roots. National ambitions.' })).toBeVisible();
-  await expect(dialog.locator('.membership-audience')).toHaveCSS('background-color', 'rgb(247, 246, 242)');
-  await dialog.getByRole('button', { name: 'Close details' }).click();
-  await expect(roots).toBeFocused();
-  await journey.getByRole('link', { name: 'FAQ', exact: true }).click();
-  await expect(dialog.getByRole('heading', { name: 'Frequently asked questions.' })).toBeVisible();
-  const item = dialog.locator('details').first();
-  await item.locator('summary').click();
-  await expect(item.locator('p')).toBeVisible();
+  await journey.getByRole('link', { name: 'Local roots', exact: true }).click();
+  await expect(page).toHaveURL(/#local-roots$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('#audience-title')).toBeInViewport();
+  await expect(page.locator('.atlas-routes path').last()).toHaveCSS('stroke-dashoffset', '0px');
+  const chapters = page.locator('.membership-chapters > section');
+  expect(await chapters.evaluateAll(nodes => nodes.map(node => node.id))).toEqual(['local-roots', 'faq', 'interest']);
+  await page.mouse.wheel(0, 1050);
+  await expect(page.locator('#faq-title')).toBeInViewport();
+  const first = page.getByRole('button', { name: 'What is Founding 5,000?' });
+  await first.press('Enter');
+  await expect(first).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#answer-0')).toHaveCSS('opacity', '1');
+  await first.press('Space');
+  await expect(first).toHaveAttribute('aria-expanded', 'false');
+  await page.mouse.wheel(0, 1210);
+  await expect(page.locator('#interest-title')).toBeInViewport();
+  await expect(page.locator('.community-art')).toHaveAttribute('data-drawn', '');
+  await expect(page.getByRole('form')).toHaveCSS('opacity', '1');
 });
 
 test('mobile reduced motion keeps the homepage artwork and membership flow interactive', async ({ page }) => {
@@ -112,7 +116,10 @@ test('mobile reduced motion keeps the homepage artwork and membership flow inter
   await expect(dialog).toHaveCSS('animation-name', 'none');
   await dialog.getByRole('link', { name: 'Preview professional membership' }).click();
   await expect(page).toHaveURL(/\/#interest$/);
-  await expect(dialog.getByRole('radio', { name: 'Professional Membership' })).toBeChecked();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('#interest-title')).toBeFocused();
+  await expect(page.getByRole('radio', { name: 'Professional Membership' })).toBeChecked();
+  await expect(page.locator('.community-art')).not.toHaveAttribute('data-drawn');
 });
 
 test('a direct interest link opens the browser-only form', async ({ page }) => {
@@ -154,7 +161,7 @@ test('the storefront opens the interactive business story', async ({ page }) => 
   await expect(dialog.getByRole('status').filter({ hasText: 'complimentary' })).toContainText('first month');
 });
 
-test('the info drawer slides in and dismissing it releases the artwork highlight', async ({ page }) => {
+test('a milestone flips into the center and returns without leaving a highlight', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/membership/#business');
   const chat = page.locator('.golden-object[data-golden-object="chat"]');
@@ -168,5 +175,19 @@ test('the info drawer slides in and dismissing it releases the artwork highlight
   await expect(hotspot).toBeFocused();
   await expect(chat.locator('.golden-object-focus')).toHaveCSS('filter', 'none');
   await hotspot.click();
-  await expect(dialog).toHaveCSS('animation-name', 'golden-panel-in');
+  const flip = page.locator('.golden-flip');
+  const frames = await flip.evaluate(element => (element.getAnimations()[0].effect as KeyframeEffect).getKeyframes().map(frame => frame.transform));
+  expect(frames[0]).toContain('rotateY(180deg)');
+  expect(frames.at(-1)).toContain('rotateY(0deg)');
+  await expect(flip).toHaveCSS('transform', 'none');
+  const center = await flip.boundingBox();
+  expect(center!.x + center!.width / 2).toBeCloseTo(720, 0);
+  expect(center!.y + center!.height / 2).toBeCloseTo(450, 0);
+  const y = await page.evaluate(() => scrollY);
+  await page.setViewportSize({ width: 1024, height: 820 });
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveAttribute('data-closing', '');
+  await expect(hotspot).toBeFocused();
+  await expect(chat.locator('.golden-object-focus')).toHaveCSS('filter', 'none');
+  expect(await page.evaluate(() => scrollY)).toBe(y);
 });

@@ -10,6 +10,7 @@
 | [Clubhouse concept](public/media/clubhouse-concept.webp) | Original generated architectural concept for the proposed second phase of Tagay. |
 | [Big Lagoon photograph](public/media/el-nido.webp) | Fabio Achilli, cropped and encoded as WebP. [Source and CC BY 2.0 licence](https://commons.wikimedia.org/wiki/File:Big_Lagoon,_El_Nido,_Philippines_(36913595016).jpg) |
 | [Viet Ville photograph](public/media/vietville.webp) | Herbertkikoy, cropped and encoded as WebP. [Source and CC BY-SA 4.0 licence](https://commons.wikimedia.org/wiki/File:VietVille_Restaurant.jpg) |
+| [Philippines coastline](public/media/philippines.svg) | Projected from [Natural Earth 1:50m country outlines](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson), public domain. The expansion routes are illustrative. |
 | Interface mockups, map and orbit | Original HTML, CSS and geometric vector artwork. The directory map is illustrative. Lucide supplies the line icons. |
 | Manrope, Instrument Serif and IBM Plex Mono | Self-hosted through Fontsource. Their source packages include the font licences. |
 

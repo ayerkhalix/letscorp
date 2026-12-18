@@ -12,9 +12,22 @@ export function FoundingMembership({ home, reversed, onReverse, joinHref }: {
   return (
     <div className="membership-intro-copy golden-panel-copy">
       <p className="membership-eyebrow">An exclusive founding membership opportunity</p>
-      <h2 className="display-title" id="founding-title" tabIndex={-1}>
-        {foundingLimit} Founding Members. <em>One Shared Future.</em>
-      </h2>
+      <div className="founding-offer-heading">
+        <h2 className="display-title" id="founding-title" tabIndex={-1}>
+          {foundingLimit} Founding Members. <em>One Shared Future.</em>
+        </h2>
+        <div className="founding-card-control">
+          <div className="founding-preview" aria-hidden="true">
+            <div className="golden-card-turn" data-reversed={reversed}>
+              <FoundingCardArtwork />
+              <FoundingCardArtwork reverse />
+            </div>
+          </div>
+          <button type="button" className="golden-panel-button" onClick={onReverse} aria-pressed={reversed}>
+            <ArrowLeftRight size={16} aria-hidden="true" /> Turn card
+          </button>
+        </div>
+      </div>
       <p className="membership-lead">{home ? 'Be part of something bigger.' : <>Become a {membershipProgramme.designation}.</>}</p>
       <p>{home ? `Join as a ${membershipProgramme.designation}.` : `The opportunity is for the first ${foundingLimit} participating businesses and professionals.`} Build a presence in a digital ecosystem designed to connect local businesses, customers, professionals and communities.</p>
       <p>{membershipAvailability}</p>
@@ -32,9 +45,6 @@ export function FoundingMembership({ home, reversed, onReverse, joinHref }: {
       <div className="membership-actions">
         <Action href={joinHref} down native>{membershipLinks.joinLabel}</Action>
         <Action href="#benefits" style="text" down native>{membershipLinks.benefitsLabel}</Action>
-        <button type="button" className="golden-panel-button" onClick={onReverse} aria-pressed={reversed}>
-          <ArrowLeftRight size={16} aria-hidden="true" /> Turn card
-        </button>
       </div>
     </div>
   );
